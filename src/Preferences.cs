@@ -27,7 +27,24 @@ namespace ModelDrawer
         public string Route { get; set; } = "grid";
 
         public static bool IsColor(string s) => s != null && Regex.IsMatch(s, "^#[0-9a-fA-F]{6}$");
-        public static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CodeCanvas","settings.json");
+        public static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ModelDrawer","settings.json");
+        internal static void ImportLegacySettings(string localAppData)
+        {
+            string oldFolder=Path.Combine(localAppData,"CodeCanvas");
+            string newFolder=Path.Combine(localAppData,"ModelDrawer");
+            foreach(string name in new[] { "settings.json","recent-project.json" })
+            {
+                string source=Path.Combine(oldFolder,name), target=Path.Combine(newFolder,name);
+                if(File.Exists(target) || !File.Exists(source)) continue;
+                try
+                {
+                    Directory.CreateDirectory(newFolder);
+                    File.Copy(source,target,false);
+                }
+                catch(IOException) { /* A second instance may already have imported this file. */ }
+                catch(UnauthorizedAccessException) { /* Keep startup available with read-only settings. */ }
+            }
+        }
         public void Validate()
         {
             var colors = new[] { Canvas,Grid,NodeFill,NodeBorder,NodeText,VariableFill,VariableText,NoteText,PortFill,PortText,BubbleFill,Line };

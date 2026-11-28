@@ -47,6 +47,8 @@ namespace ModelDrawer
         public MainWindow(string file=null,Preferences preferences=null,string preferencesPath=null)
         {
             this.preferencesPath=preferencesPath;
+            if(preferencesPath==null)
+                Preferences.ImportLegacySettings(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
             recentPath=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(preferencesPath??Preferences.SettingsPath)),"recent-project.json");
             Ui.WindowStyle(this); Prefs=preferences??Preferences.Load(preferencesPath); Document=Rules.New("未命名项目");
             string openingError=null;

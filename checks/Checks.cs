@@ -111,6 +111,16 @@ internal static class Checks
     }
     static void Disk(string dir)
     {
+        string legacy=Path.Combine(dir,"CodeCanvas"), current=Path.Combine(dir,"ModelDrawer");
+        Directory.CreateDirectory(legacy);
+        new Preferences { GridSize=32 }.Save(Path.Combine(legacy,"settings.json"));
+        File.WriteAllText(Path.Combine(legacy,"recent-project.json"),Storage.Pack("last.codegraph"));
+        Preferences.ImportLegacySettings(dir);
+        Check(Preferences.Load(Path.Combine(current,"settings.json")).GridSize==32,"old settings were not imported");
+        Check(Storage.Unpack<string>(File.ReadAllText(Path.Combine(current,"recent-project.json")))=="last.codegraph","recent project was not imported");
+        new Preferences { GridSize=28 }.Save(Path.Combine(current,"settings.json"));
+        Preferences.ImportLegacySettings(dir);
+        Check(Preferences.Load(Path.Combine(current,"settings.json")).GridSize==28,"migration replaced newer settings");
         var p=Example.Create(); string file=Path.Combine(dir,"中文项目.codegraph");
         string version=Storage.Write(file,Storage.Pack(p)),read;
         var reopened=Storage.Read(file,out read); Check(read==version && Storage.Pack(p)==Storage.Pack(reopened),"disk round trip");
